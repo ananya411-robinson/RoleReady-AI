@@ -23,11 +23,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-$l3ep)=aas67kt@yho&rdfej^#p_y5l6+!)20q1d19#t)aa+rb'
+# SECURITY: the secret key is read from the environment and is never committed.
+# Set DJANGO_SECRET_KEY in Vercel (Project Settings > Environment Variables) and in
+# your local .env file. If it is missing, a random key is generated at startup so
+# the site still runs, but sessions and signed values reset on every restart.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    from django.core.management.utils import get_random_secret_key
+    import warnings
+    warnings.warn('DJANGO_SECRET_KEY is not set; using a temporary random key.')
+    SECRET_KEY = get_random_secret_key()
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DJANGO_DEBUG', '') != 'False'
+# Debug is off unless DJANGO_DEBUG=True is set explicitly (for local development).
+DEBUG = os.environ.get('DJANGO_DEBUG', 'False') == 'True'
 
 ALLOWED_HOSTS = ['.vercel.app', 'localhost', '127.0.0.1']
 
@@ -129,6 +137,9 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 # Tell Whitenoise to compress files
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
+}
 
 CORS_ALLOW_ALL_ORIGINS = True
