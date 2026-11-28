@@ -1,64 +1,44 @@
 # RoleReady-AI
 
-**AI-powered resume analyzer and skill-gap finder.** Upload your resume (PDF), paste a job description, and RoleReady tells you how well you match, what's missing, and how to close the gap — with interview questions and mini-projects targeted at the skills you lack.
-
----
+RoleReady compares your resume with a job description and shows what is missing. Upload your resume as a PDF, paste the job description, and it gives you a match score, the skills you lack, and a short plan to close the gap.
 
 ## Features
 
-- **Resume ↔ JD matching** — extracts text from a PDF resume and compares it to a job description using Google Gemini. Returns:
-  - Match percentage (0–100)
-  - Missing keywords
-  - Critical gaps
-  - Quick, actionable fixes
-- **Interview Simulator** — 5 interview questions (with ideal answers) generated for the specific skills you're missing.
-- **Micro Projects** — 3 small project ideas to build the missing skills fast.
-- **Explore (Knowledge Graph)** — search any topic and get an interactive graph of related concepts, rendered on an HTML canvas.
-- **Model fallback** — tries `gemini-2.5-flash` first and falls back to `gemini-2.0-flash` if a call fails.
-- **Structured output** — Gemini is asked for strict JSON (`response_mime_type="application/json"`), so the UI always gets predictable fields.
+* Match percentage between your resume and the job description
+* Missing keywords and critical gaps
+* Quick fixes you can apply to your resume
+* Five interview questions with ideal answers, based on the skills you are missing
+* Three small project ideas to build those skills
+* Explore page: type any topic and get an interactive graph of related concepts, drawn on an HTML canvas
 
----
+The app calls Gemini 2.5 Flash and falls back to Gemini 2.0 Flash if the first call fails. Responses are requested as JSON so the frontend always gets the same fields.
 
-## Tech Stack
+## Tech stack
 
 | Layer | Technology |
 |---|---|
 | Backend | Python, Django 6.0 |
-| AI | Google Gen AI SDK (`google-genai`) — Gemini 2.5 / 2.0 Flash |
-| PDF parsing | `pypdf` |
-| Frontend | Django templates, Tailwind CSS, Phosphor Icons, HTML canvas |
-| Database | SQLite (Django default) |
-| Deployment | Vercel (`@vercel/python`) |
+| AI | Google Gen AI SDK (`google-genai`), Gemini 2.5 / 2.0 Flash |
+| PDF parsing | pypdf |
+| Frontend | Django templates, Tailwind CSS, Phosphor Icons |
+| Database | SQLite |
+| Deployment | Vercel |
 
----
+## How it works
 
-## How It Works
+1. The uploaded PDF is converted to text with pypdf.
+2. The resume text and job description are sent to Gemini, which returns the match score, missing keywords, gaps and fixes.
+3. If skills are missing, a second request generates interview questions and project ideas for those skills only.
 
-```
-PDF resume ──► pypdf (text extraction) ──┐
-                                         ├──► Gemini: match %, missing keywords, gaps, fixes
-Job description ─────────────────────────┘                     │
-                                                               ▼
-                                   Gemini: 5 interview Q&As + 3 micro-projects
-                                   (generated only for the missing skills)
-```
+## Running locally
 
----
-
-## Getting Started
-
-### Prerequisites
-- Python 3.12+ (required by Django 6.0)
-- A Google Gemini API key — get one from [Google AI Studio](https://aistudio.google.com/)
-
-### Setup
+You need Python 3.12 or newer and a Gemini API key from [Google AI Studio](https://aistudio.google.com/).
 
 ```bash
 git clone https://github.com/ananya411-robinson/RoleReady-AI.git
 cd RoleReady-AI
-
 python3 -m venv venv
-source venv/bin/activate          # Windows: venv\Scripts\activate
+source venv/bin/activate
 pip install -r requirements.txt
 ```
 
@@ -68,59 +48,46 @@ Create a `.env` file in the project root:
 GOOGLE_API_KEY=your_gemini_api_key_here
 ```
 
-Run the server:
+Start the server:
 
 ```bash
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000
+Then open http://127.0.0.1:8000
 
----
-
-## API Endpoints
+## API
 
 | Method | Route | Description |
 |---|---|---|
-| GET | `/` | Main analyzer page |
-| POST | `/analyze` | Form fields: `resume` (PDF file), `job_desc` (text). Returns analysis + action plan as JSON |
-| GET | `/explore/` | Knowledge-graph explorer |
-| POST | `/api/explore_graph/` | Body: `{"query": "<topic>"}`. Returns graph nodes and links as JSON |
+| GET | `/` | Analyzer page |
+| POST | `/analyze` | Form fields `resume` (PDF) and `job_desc` (text). Returns the analysis as JSON |
+| GET | `/explore/` | Knowledge graph page |
+| POST | `/api/explore_graph/` | Body `{"query": "<topic>"}`. Returns graph nodes and links |
 | GET | `/about/` | About page |
 
----
-
-## Project Structure
+## Project structure
 
 ```
 RoleReady-AI/
 ├── app/
 │   ├── engine/services/
-│   │   ├── ai_engine.py     # Gemini prompt + resume/JD analysis
-│   │   └── parser.py        # PDF text extraction (pypdf)
-│   ├── home/views.py        # Page views + /analyze and graph API
-│   └── authentication/      # (scaffolded, not yet implemented)
-├── core/                    # Django settings, URLs, WSGI/ASGI
-├── templates/               # base.html + pages (index, explore, about_me)
+│   │   ├── ai_engine.py      Gemini prompt and resume analysis
+│   │   └── parser.py         PDF text extraction
+│   ├── home/views.py         page views, /analyze and graph API
+│   └── authentication/       not implemented yet
+├── core/                     Django settings and URLs
+├── templates/                base.html and pages
 ├── static/
-├── build_files.sh           # Vercel build script
+├── build_files.sh            Vercel build script
 ├── vercel.json
 └── requirements.txt
 ```
 
----
+## Planned
 
-## Roadmap
-
-- [ ] User accounts (the `authentication` app is scaffolded)
-- [ ] Save analysis history per user
-- [ ] Load `SECRET_KEY` from environment variables and default `DEBUG` to off in production
-- [ ] Re-enable CSRF protection on the graph API
-- [ ] Unit tests for the parser and AI response handling
-- [ ] Support DOCX resumes
-
----
-
-## Author
-
-[ananya411-robinson](https://github.com/ananya411-robinson)
+* User accounts and saved analysis history
+* Read `SECRET_KEY` from environment variables and turn off `DEBUG` in production
+* CSRF protection on the graph API
+* Unit tests for the parser and AI response handling
+* DOCX resume support
