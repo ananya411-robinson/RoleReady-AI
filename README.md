@@ -35,8 +35,8 @@ The app calls Gemini 2.5 Flash and falls back to Gemini 2.0 Flash if the first c
 You need Python 3.12 or newer and a Gemini API key from [Google AI Studio](https://aistudio.google.com/).
 
 ```bash
-git clone https://github.com/ananya411-robinson/RoleReady-AI.git
-cd RoleReady-AI
+git clone https://github.com/ananya411-robinson/roleready-ai.git
+cd roleready-ai
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
@@ -69,7 +69,7 @@ Then open http://127.0.0.1:8000
 ## Project structure
 
 ```
-RoleReady-AI/
+roleready-ai/
 ├── app/
 │   ├── engine/services/
 │   │   ├── ai_engine.py      Gemini prompt and resume analysis
